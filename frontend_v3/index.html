@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProductPulse v3.0 — Enterprise Multi-Page AI Product Lifecycle Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link rel="stylesheet" href="styles/v3.css" />
+</head>
+<body>
+  <div class="universe-space-base" aria-hidden="true"></div>
+  <canvas id="pp-universe-canvas" aria-hidden="true"></canvas>
+  <div id="bg-cursor-glow" aria-hidden="true"></div>
+  <div class="universe-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Collapsible Desktop Left Sidebar -->
+    <aside id="desktop-sidebar" class="sidebar hidden lg:flex" aria-label="Primary Sidebar Navigation">
+      <div class="p-4 flex items-center justify-between border-b border-sky-400/15">
+        <a href="#/" class="flex items-center gap-2.5 text-white font-display font-bold text-lg no-underline">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center shadow-md shadow-cyan-500/30 shrink-0">◈</span>
+          <span class="brand-text">Product<span class="text-cyan-400">Pulse</span> <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">v3.0</span></span>
+        </a>
+        <button id="btn-sidebar-collapse" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" title="Collapse / Expand Sidebar" aria-label="Toggle Sidebar">⇄</button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <div class="sidebar-section-title text-[10px] font-mono-code uppercase tracking-wider text-slate-500 px-3 pt-1 pb-1">Overview</div>
+        <a href="#/" data-route-link="/" data-tooltip="Dashboard" class="sidebar-link active"><span>🏠</span><span class="nav-label">Dashboard</span></a>
+
+        <div class="sidebar-section-title text-[10px] font-mono-code uppercase tracking-wider text-slate-500 px-3 pt-3 pb-1">Data Workspace</div>
+        <a href="#/data-hub" data-route-link="/data-hub" data-tooltip="Data Hub" class="sidebar-link"><span>⬆️</span><span class="nav-label">Data Hub</span></a>
+        <a href="#/database" data-route-link="/database" data-tooltip="Database Hub" class="sidebar-link"><span>🗄️</span><span class="nav-label">Database Hub</span></a>
+        <a href="#/data-manager" data-route-link="/data-manager" data-tooltip="Data Manager" class="sidebar-link"><span>⚡</span><span class="nav-label">Data Manager</span></a>
+        <a href="#/data-quality" data-route-link="/data-quality" data-tooltip="Data Quality" class="sidebar-link"><span>🛡️</span><span class="nav-label">Data Quality</span></a>
+
+        <div class="sidebar-section-title text-[10px] font-mono-code uppercase tracking-wider text-slate-500 px-3 pt-3 pb-1">Intelligence</div>
+        <a href="#/analytics" data-route-link="/analytics" data-tooltip="Analytics Lab" class="sidebar-link"><span>📊</span><span class="nav-label">Analytics Lab</span></a>
+        <a href="#/lifecycle" data-route-link="/lifecycle" data-tooltip="Product Lifecycle" class="sidebar-link"><span>♻️</span><span class="nav-label">Lifecycle</span></a>
+        <a href="#/vault" data-route-link="/vault" data-tooltip="Dataset Vault" class="sidebar-link"><span>⚖️</span><span class="nav-label">Vault &amp; Compare</span></a>
+        <a href="#/ai-assistant" data-route-link="/ai-assistant" data-tooltip="AI Assistant" class="sidebar-link"><span>🤖</span><span class="nav-label">AI Assistant</span></a>
+
+        <div class="sidebar-section-title text-[10px] font-mono-code uppercase tracking-wider text-slate-500 px-3 pt-3 pb-1">System</div>
+        <a href="#/reports" data-route-link="/reports" data-tooltip="Reports & Exports" class="sidebar-link"><span>📄</span><span class="nav-label">Reports</span></a>
+        <a href="#/settings" data-route-link="/settings" data-tooltip="Settings" class="sidebar-link"><span>⚙️</span><span class="nav-label">Settings</span></a>
+      </nav>
+
+      <!-- Active Dataset Status Footer -->
+      <div class="p-3 border-t border-sky-400/15 bg-slate-950/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <div class="sidebar-status-detail min-w-0">
+            <div id="sidebar-active-ds" class="text-xs font-semibold text-white truncate">Loading...</div>
+            <div id="sidebar-db-status" class="text-[10px] font-mono-code text-cyan-300 truncate">Local IndexedDB</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Top Context Bar -->
+      <header class="topbar px-4 lg:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btn-mobile-drawer" class="lg:hidden btn-outline-neon px-2.5 py-1.5 text-sm" aria-label="Open Navigation Menu">☰</button>
+          <div class="min-w-0">
+            <div id="topbar-breadcrumb" class="text-[10px] font-mono-code text-cyan-400 uppercase tracking-wider">ProductPulse / Dashboard</div>
+            <div id="topbar-page-title" class="font-display font-bold text-base text-white truncate">Dashboard</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 whitespace-nowrap">Active Dataset:</span>
+            <select id="global-ds-switcher" class="pp-select text-xs max-w-[210px]"></select>
+          </div>
+          <button id="topbar-motion-btn" class="btn-outline-neon text-xs whitespace-nowrap">Motion: On</button>
+          <span id="topbar-db-pill" class="hidden md:inline-flex px-2.5 py-1 rounded-full bg-slate-900 border border-emerald-400/35 text-emerald-300 font-mono-code text-[11px] whitespace-nowrap">Local IndexedDB</span>
+        </div>
+      </header>
+
+      <!-- Active Page View Container -->
+      <main id="pp-page-view" class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto"></main>
+      <footer id="pp-enterprise-footer" class="no-print border-t border-cyan-400/15 px-6 py-4 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 bg-[#07111F]/65 backdrop-blur-md">
+        <div><strong class="text-slate-200 font-display">ProductPulse v3.2</strong> • Enterprise AI Product Lifecycle Analytics</div>
+        <div class="flex items-center gap-4">
+          <a href="#/data-quality" class="hover:text-cyan-300 transition-colors">Quality Audit</a>
+          <a href="#/analytics" class="hover:text-cyan-300 transition-colors">Analytics Lab</a>
+          <a href="#/reports" class="hover:text-cyan-300 transition-colors">Reports</a>
+          <a href="#/settings" class="hover:text-cyan-300 transition-colors">Motion Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Slide-In Drawer -->
+  <div id="mobile-drawer-overlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm lg:hidden">
+    <div class="w-72 h-full bg-[#050a1b] border-r border-cyan-400/25 p-4 flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <span class="font-display font-bold text-white text-lg">Product<span class="text-cyan-400">Pulse</span> v3.0</span>
+        <button id="btn-close-drawer" class="btn-outline-neon px-2 py-1 text-xs">✕</button>
+      </div>
+      <div class="py-3">
+        <label class="block text-[10px] text-slate-400 mb-1">Active Dataset</label>
+        <select id="mobile-ds-switcher" class="pp-select w-full text-xs"></select>
+      </div>
+      <nav class="flex-1 overflow-y-auto space-y-1">
+        <a href="#/" data-route-link="/" class="sidebar-link"><span>🏠</span>Dashboard</a>
+        <a href="#/data-hub" data-route-link="/data-hub" class="sidebar-link"><span>⬆️</span>Data Hub</a>
+        <a href="#/database" data-route-link="/database" class="sidebar-link"><span>🗄️</span>Database Hub</a>
+        <a href="#/data-manager" data-route-link="/data-manager" class="sidebar-link"><span>⚡</span>Data Manager</a>
+        <a href="#/data-quality" data-route-link="/data-quality" class="sidebar-link"><span>🛡️</span>Data Quality</a>
+        <a href="#/analytics" data-route-link="/analytics" class="sidebar-link"><span>📊</span>Analytics Lab</a>
+        <a href="#/lifecycle" data-route-link="/lifecycle" class="sidebar-link"><span>♻️</span>Lifecycle</a>
+        <a href="#/vault" data-route-link="/vault" class="sidebar-link"><span>⚖️</span>Vault &amp; Compare</a>
+        <a href="#/ai-assistant" data-route-link="/ai-assistant" class="sidebar-link"><span>🤖</span>AI Assistant</a>
+        <a href="#/reports" data-route-link="/reports" class="sidebar-link"><span>📄</span>Reports</a>
+        <a href="#/settings" data-route-link="/settings" class="sidebar-link"><span>⚙️</span>Settings</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Loading Effect Overlay -->
+  <div id="pp-loading-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="glass-card p-6 max-w-sm w-full text-center space-y-3 border-cyan-400/40">
+      <div class="w-10 h-10 mx-auto rounded-full border-2 border-cyan-400 border-t-transparent animate-spin"></div>
+      <div id="pp-loading-title" class="font-display font-bold text-white text-base">Processing Dataset...</div>
+      <div id="pp-loading-sub" class="text-xs text-slate-400">Indexing records</div>
+      <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+        <div id="pp-loading-bar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-300" style="width:15%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Modal Overlay -->
+  <div id="pp-modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div id="pp-modal-box" class="glass-card p-6 max-w-md w-full border-cyan-400/35"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="pp-toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+  <!-- Modular Core & Page Scripts -->
+  <script src="core/sample_datasets.js"></script>
+  <script src="core/analytics_math.js"></script>
+  <script src="core/store.js"></script>
+  <script src="core/bg3d_universe.js"></script>
+  <script src="core/hero3d.js"></script>
+  <script src="core/motion_system.js"></script>
+  <script src="core/router.js"></script>
+  <script src="pages/dashboard.js"></script>
+  <script src="pages/data_hub.js"></script>
+  <script src="pages/database_hub.js"></script>
+  <script src="pages/data_manager.js"></script>
+  <script src="pages/data_quality.js"></script>
+  <script src="pages/analytics_lab.js"></script>
+  <script src="pages/lifecycle.js"></script>
+  <script src="pages/vault.js"></script>
+  <script src="pages/ai_assistant.js"></script>
+  <script src="pages/reports.js"></script>
+  <script src="pages/settings.js"></script>
+  <script src="core/app_boot.js"></script>
+</body>
+</html>
